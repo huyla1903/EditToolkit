@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app">
+        <div class="tabs" role="tablist">
+            <div class="tab" role="tab" tabindex="0" data-tab="project" title="Find uses, organize bins, swap duplicate clips">Project</div>
+            <div class="tab" role="tab" tabindex="0" data-tab="sequence" title="Duplicate a sequence at another frame size">Sequence</div>
+            <div class="tab" role="tab" tabindex="0" data-tab="rename" title="Batch rename project items">Rename</div>
+        </div>
+
+        <div class="body">
+            <!-- Project -->
+            <div class="tab-panel" data-tab="project">
+                <div class="section">
+                    <sp-detail>FIND USES</sp-detail>
+                    <sp-body size="S">Lists where the selected Project items are used. Click a use to open the sequence there with the clip selected, then Alt-drag the replacement onto it.</sp-body>
+                    <div class="row">
+                        <sp-button variant="secondary" id="fu-find" title="List every use of the selected Project items in every sequence">Find uses</sp-button>
+                        <sp-button variant="secondary" id="fu-select" title="Select every use of the selected Project items in the open sequence">Select in active</sp-button>
+                    </div>
+                    <div id="fu-list" class="use-list hidden"></div>
+                </div>
+
+                <div class="section">
+                    <sp-detail>CLEANUP</sp-detail>
+                    <sp-body size="S">Sorts the project into 01 Sequences, 02 Nested, Footage/&lt;extension&gt; and Generated bins. Empty bins are deleted.</sp-body>
+                    <sp-checkbox id="cleanup-unused">Remove unused clips</sp-checkbox>
+                    <sp-checkbox id="cleanup-keep">Keep selection in place</sp-checkbox>
+                    <div class="row">
+                        <sp-button variant="secondary" id="cleanup-organize">Organize project</sp-button>
+                        <sp-button variant="warning" id="cleanup-reduce" title="Keeps the selected items and everything the selected sequences use, deletes everything else, then organizes">Reduce to selection</sp-button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <sp-detail>REPLACE CLIPS</sp-detail>
+                    <sp-body size="S">Relinks the selected duplicates to the original's media file. Not undoable. Then use Edit &gt; Consolidate Duplicates to merge them.</sp-body>
+                    <div class="current">Original: <span id="ri-original" class="value">none</span></div>
+                    <div class="row">
+                        <sp-button variant="secondary" id="ri-set">Set original</sp-button>
+                        <sp-button variant="secondary" id="ri-replace">Replace duplicates</sp-button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sequence -->
+            <div class="tab-panel" data-tab="sequence">
+                <div class="section plain">
+                    <sp-detail>DUPLICATE SEQUENCE</sp-detail>
+                    <sp-body size="S">Uses the sequence selected in the Project panel, or else the active one.</sp-body>
+                    <div class="row">
+                        <sp-textfield id="dup-width" type="number" placeholder="Width"></sp-textfield>
+                        <span class="times">x</span>
+                        <sp-textfield id="dup-height" type="number" placeholder="Height"></sp-textfield>
+                        <sp-action-button id="dup-get" title="Read size from the sequence">Get</sp-action-button>
+                    </div>
+                    <div class="row">
+                        <sp-button variant="secondary" class="dup-run" data-method="max" title="Scale every clip so the original frame covers the new one">Duplicate (Max)</sp-button>
+                        <sp-button variant="secondary" class="dup-run" data-method="min" title="Scale every clip so the original frame fits inside the new one">Duplicate (Min)</sp-button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rename -->
+            <div class="tab-panel" data-tab="rename">
+                <div class="section plain">
+                    <sp-detail>SCOPE</sp-detail>
+                    <sp-radio-group id="rn-scope">
+                        <sp-radio value="selected" checked>Selected</sp-radio>
+                        <sp-radio value="inBins">In selected bins</sp-radio>
+                        <sp-radio value="project">Project</sp-radio>
+                    </sp-radio-group>
+                    <div class="row wrap">
+                        <sp-checkbox id="rn-clips" checked>Clips</sp-checkbox>
+                        <sp-checkbox id="rn-sequences" checked>Sequences</sp-checkbox>
+                        <sp-checkbox id="rn-bins">Bins</sp-checkbox>
+                    </div>
+
+                    <sp-body size="S">Each line in Find pairs with the same line in Replace with. Use * and ? in Find as wildcards.</sp-body>
+                    <div class="row top">
+                        <div class="col">
+                            <sp-label>Find</sp-label>
+                            <textarea id="rn-find" placeholder="_v01"></textarea>
+                        </div>
+                        <div class="col">
+                            <sp-label>Replace with</sp-label>
+                            <textarea id="rn-replace" placeholder="_v02"></textarea>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <sp-textfield id="rn-prefix" placeholder="Prefix"></sp-textfield>
+                        <sp-textfield id="rn-suffix" placeholder="Suffix"></sp-textfield>
+                    </div>
+                    <div class="row">
+                        <sp-checkbox id="rn-numbering" title="Appends _01, _02, ... in Project panel order">Number</sp-checkbox>
+                        <sp-textfield id="rn-start" class="small" type="number" value="1" title="Start number"></sp-textfield>
+                        <sp-textfield id="rn-pad" class="small" type="number" value="2" title="Digits"></sp-textfield>
+                    </div>
+                    <sp-checkbox id="rn-case" checked>Match case</sp-checkbox>
+                    <sp-checkbox id="rn-clean" checked title="Replaces \ / : * ? &quot; &lt; &gt; | with _ and collapses repeated spaces">Replace characters not allowed in file names</sp-checkbox>
+                    <div class="row">
+                        <sp-button variant="secondary" id="rn-preview">Preview</sp-button>
+                        <sp-button variant="cta" id="rn-rename">Rename</sp-button>
+                    </div>
+                    <div id="rn-output" class="output hidden"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div id="status" class="status"></div>
+            <sp-action-button id="status-close" quiet class="hidden" title="Dismiss">x</sp-action-button>
+            <span id="version" class="version"></span>
+        </div>
+    </div>
+
+    <script src="js/core.js"></script>
+    <script src="js/renamer.js"></script>
+    <script src="js/cleanup.js"></script>
+    <script src="js/replaceItems.js"></script>
+    <script src="js/sequence.js"></script>
+    <script src="js/usage.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

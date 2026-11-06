@@ -1,0 +1,693 @@
+/* Layout: a left rail of tabs, pill sub-tabs, boxed sections. */
+
+@font-face {
+    font-family: "DM Sans";
+    src: url("../fonts/DMSans-Regular.ttf") format("truetype");
+    font-weight: 400;
+}
+
+@font-face {
+    font-family: "DM Sans";
+    src: url("../fonts/DMSans-SemiBold.ttf") format("truetype");
+    font-weight: 600;
+}
+
+@font-face {
+    font-family: "DM Mono";
+    src: url("../fonts/DMMono-Regular.ttf") format("truetype");
+    font-weight: 400;
+}
+
+:root {
+    /* --bg is replaced with Premiere Pro's panel colour at runtime (main.js). */
+    --bg: #1a1a1a;
+    --fg-1: #f5efe6;
+    --fg-2: #b9b9b1;
+    --fg-3: #807f77;
+    /* Translucent, so cards stay visible on whatever grey the host is set to. */
+    --rail-bg: rgba(0, 0, 0, 0.18);
+    --card: rgba(245, 239, 230, 0.04);
+    --card-2: rgba(245, 239, 230, 0.09);
+    --row-hover: rgba(245, 239, 230, 0.06);
+    --border: rgba(245, 239, 230, 0.1);
+    --border-strong: rgba(245, 239, 230, 0.22);
+    --input-bg: rgba(0, 0, 0, 0.25);
+    --accent: #ff3700;
+    --accent-hover: #e53100;
+    --accent-press: #c82a00;
+    --accent-wash: rgba(255, 55, 0, 0.16);
+    --ok: #b6cc8c;
+    --warn: #e0b47a;
+    --error: #ff8a66;
+    --ok-wash: rgba(182, 204, 140, 0.1);
+    --warn-wash: rgba(224, 180, 122, 0.1);
+    --error-wash: rgba(255, 138, 102, 0.1);
+    --font-ui: "DM Sans", "Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "DM Mono", Consolas, Menlo, monospace;
+    --radius: 5px;
+}
+
+:root[data-theme="light"] {
+    --fg-1: #1f1d1a;
+    --fg-2: #4d4b46;
+    --fg-3: #75736c;
+    --rail-bg: rgba(0, 0, 0, 0.05);
+    --card: rgba(0, 0, 0, 0.04);
+    --card-2: rgba(0, 0, 0, 0.09);
+    --row-hover: rgba(0, 0, 0, 0.06);
+    --border: rgba(0, 0, 0, 0.13);
+    --border-strong: rgba(0, 0, 0, 0.25);
+    --input-bg: rgba(255, 255, 255, 0.6);
+    --accent: #e53100;
+    --accent-hover: #c82a00;
+    --accent-press: #a82300;
+    --ok: #4f7a1f;
+    --warn: #96600f;
+    --error: #c23a12;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    height: 100%;
+}
+
+body {
+    background: var(--bg);
+    color: var(--fg-1);
+    font: 12px/1.35 var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+}
+
+/* ---- shell: rail + body ---- */
+
+.shell {
+    flex: 1 1 auto;
+    display: flex;
+    min-height: 0;
+}
+
+.rail {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 5px;
+    border-right: 1px solid var(--border);
+    background: var(--rail-bg);
+}
+
+.rail-entry {
+    min-width: 72px;
+    min-height: 0;
+    padding: 5px 9px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--fg-3);
+    background: transparent;
+    border-color: transparent;
+}
+
+.rail-entry:hover {
+    color: var(--fg-2);
+    background: var(--row-hover);
+}
+
+.rail-entry.is-active {
+    color: var(--fg-1);
+    background: var(--card-2);
+    box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.body {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-y: auto;
+    padding: 10px;
+}
+
+.tab-panel {
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tab-panel:not(.is-active),
+.sub-panel:not(.is-active) {
+    display: none;
+}
+
+.tab-panel.is-active {
+    display: flex;
+}
+
+/* Narrow dock: the rail becomes a wrapping row of chips above the body. */
+@media (max-width: 319px) {
+    .shell {
+        flex-direction: column;
+    }
+
+    .rail {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 3px;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .rail-entry {
+        flex: 1 1 auto;
+        min-width: 0;
+        text-align: center;
+        background: var(--card);
+        border-color: var(--border);
+    }
+
+    .rail-entry.is-active {
+        box-shadow: none;
+        border-color: var(--accent);
+    }
+
+    .body {
+        padding: 8px;
+    }
+}
+
+/* ---- pill sub-tabs ---- */
+
+.segments {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 2px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: var(--input-bg);
+}
+
+.segment {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 4px 8px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--fg-2);
+    background: transparent;
+    border-color: transparent;
+}
+
+.segment:hover {
+    color: var(--fg-1);
+    background: var(--row-hover);
+}
+
+.segment.is-active {
+    color: var(--fg-1);
+    background: var(--card-2);
+    box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.tick {
+    flex: 0 0 auto;
+    width: 1px;
+    height: 13px;
+    background: var(--border);
+}
+
+.count {
+    flex: 0 0 auto;
+    padding: 0 6px;
+    font: 10px var(--font-mono);
+    color: var(--fg-3);
+}
+
+/* ---- sections ---- */
+
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+
+/* A tab with a single tool has nothing to count, so it skips the panel. */
+.section.plain {
+    padding: 0;
+    background: none;
+    border: none;
+}
+
+.section-title {
+    margin: 0;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--fg-3);
+}
+
+.section-title .hint {
+    margin-left: 4px;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+}
+
+.fold {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 0;
+    padding: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    color: inherit;
+    background: transparent;
+    border: 0;
+}
+
+.fold:hover {
+    color: var(--fg-1);
+    background: transparent;
+}
+
+.fold::after {
+    content: "";
+    width: 0;
+    height: 0;
+    border-top: 4px solid currentColor;
+    border-left: 3.5px solid transparent;
+    border-right: 3.5px solid transparent;
+    transition: transform 0.12s;
+}
+
+.fold[aria-expanded="false"]::after {
+    transform: rotate(-90deg);
+}
+
+.section-body,
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.section.is-folded > .section-body {
+    display: none;
+}
+
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+}
+
+/* An odd last tile takes the full row rather than leaving a gap beside it. */
+.tiles > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+}
+
+.row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.row > button,
+.row > input {
+    flex: 1;
+    min-width: 0;
+}
+
+/* A row of checkboxes, optionally followed by small number inputs (Rename tab). */
+.row.checks {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+}
+
+.row.checks > input {
+    flex: 0 0 56px;
+}
+
+/* Radio buttons laid out like the pill sub-tabs (Rename scope). */
+.segment-check {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.segment-check:hover {
+    color: var(--fg-1);
+    background: var(--row-hover);
+}
+
+.segment-check input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Set from main.js: CEP 11 runs Chromium 88, which has no :has(). */
+.segment-check.is-checked {
+    color: var(--fg-1);
+    background: var(--card-2);
+    box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.segment-check.is-focused {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+}
+
+.grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+}
+
+/* ---- controls ---- */
+
+button {
+    font: inherit;
+    font-weight: 600;
+    color: var(--fg-1);
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 5px 8px;
+    min-height: 28px;
+    line-height: 1.2;
+    cursor: pointer;
+    text-align: center;
+}
+
+button:hover {
+    background: var(--row-hover);
+    border-color: var(--border-strong);
+}
+
+button:active {
+    background: var(--accent-wash);
+}
+
+button:focus {
+    outline: none;
+}
+
+button:focus-visible,
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: progress;
+}
+
+button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+button.primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+}
+
+button.primary:active {
+    background: var(--accent-press);
+}
+
+button.danger.is-armed {
+    background: var(--error-wash);
+    border-color: var(--error);
+    color: var(--error);
+}
+
+.row > .icon-btn {
+    flex: 0 0 28px;
+    padding: 0;
+    font-size: 14px;
+}
+
+input[type="text"],
+input[type="number"],
+select,
+textarea {
+    font: inherit;
+    color: var(--fg-1);
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 4px 6px;
+    min-height: 28px;
+    width: 100%;
+    user-select: text;
+}
+
+input:disabled {
+    opacity: 0.45;
+}
+
+textarea {
+    resize: vertical;
+    font-family: var(--font-mono);
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--fg-2);
+    cursor: pointer;
+}
+
+.check input {
+    accent-color: var(--accent);
+    margin: 0;
+}
+
+.check.sub-check {
+    padding-left: 19px;
+}
+
+.check.disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.field-label {
+    margin-bottom: 3px;
+    color: var(--fg-3);
+}
+
+.current {
+    color: var(--fg-3);
+}
+
+.current .value {
+    margin-left: 4px;
+    color: var(--fg-1);
+    font-weight: 600;
+}
+
+.hint {
+    font-size: 11px;
+    color: var(--fg-3);
+}
+
+.times {
+    color: var(--fg-3);
+}
+
+.note {
+    margin: 0;
+    color: var(--fg-2);
+}
+
+code {
+    font-family: var(--font-mono);
+    color: var(--fg-1);
+}
+
+.output {
+    margin: 0;
+    padding: 6px;
+    max-height: 180px;
+    overflow: auto;
+    background: var(--input-bg);
+    border-radius: var(--radius);
+    font: 11px/1.4 var(--font-mono);
+    white-space: pre;
+    user-select: text;
+}
+
+/* Find uses: one button per use, sequence on the left, track and timecode on the right. */
+.use-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 2px;
+    background: var(--input-bg);
+    border-radius: var(--radius);
+}
+
+.use-list[hidden] {
+    display: none;
+}
+
+.use {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-height: 24px;
+    padding: 3px 6px;
+    text-align: left;
+    font-weight: 400;
+    background: transparent;
+    border-color: transparent;
+}
+
+.use:hover {
+    background: var(--row-hover);
+    border-color: transparent;
+}
+
+.use.is-current {
+    background: var(--card-2);
+    box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.use.is-disabled {
+    opacity: 0.55;
+}
+
+.use-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.use-name .sub {
+    color: var(--fg-3);
+}
+
+.use-where {
+    flex: none;
+    font: 11px var(--font-mono);
+    color: var(--fg-2);
+}
+
+.empty {
+    margin: 0;
+    color: var(--fg-3);
+}
+
+/* ---- status bar ---- */
+
+.footer {
+    flex: none;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    min-height: 28px;
+    max-height: 30%;
+    padding: 5px 8px;
+    border-top: 1px solid var(--border);
+}
+
+.status {
+    flex: 1;
+    min-width: 0;
+    max-height: 100%;
+    overflow-y: auto;
+    align-self: stretch;
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: var(--fg-3);
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: text;
+}
+
+.status.is-ok {
+    color: var(--ok);
+    background: var(--ok-wash);
+}
+
+.status.is-warn {
+    color: var(--warn);
+    background: var(--warn-wash);
+}
+
+.status.is-error {
+    color: var(--error);
+    background: var(--error-wash);
+}
+
+.status.is-busy {
+    color: var(--fg-2);
+    background: var(--row-hover);
+}
+
+/* Moving dots, so a slow host call does not look like a hang. */
+.status.is-busy::after {
+    content: "";
+    display: inline-block;
+    width: 1.2em;
+    text-align: left;
+    animation: dots 1.2s steps(4) infinite;
+}
+
+@keyframes dots {
+    0% { content: ""; }
+    25% { content: "."; }
+    50% { content: ".."; }
+    75% { content: "..."; }
+}
+
+.status-close {
+    flex: none;
+    min-height: 0;
+    padding: 0 5px;
+    font: 13px/1.2 var(--font-mono);
+    color: var(--fg-3);
+    background: transparent;
+    border-color: transparent;
+}
+
+.status-close:hover {
+    color: var(--fg-1);
+    background: var(--row-hover);
+    border-color: transparent;
+}
+
+.version {
+    flex: none;
+    padding-top: 2px;
+    font: 10px var(--font-mono);
+    color: var(--fg-3);
+    user-select: text;
+}

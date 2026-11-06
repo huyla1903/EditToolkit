@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>EditToolkit</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="shell">
+        <nav class="rail" role="tablist" aria-label="Tools" aria-orientation="vertical">
+            <button class="rail-entry" role="tab" data-tab="project" title="Organize bins and swap duplicate clips">Project</button>
+            <button class="rail-entry" role="tab" data-tab="sequence" title="Duplicate a sequence at another frame size">Sequence</button>
+            <button class="rail-entry" role="tab" data-tab="rename" title="Batch rename project items">Rename</button>
+        </nav>
+
+        <main class="body">
+            <!-- Project -->
+            <div class="tab-panel" data-tab="project" role="tabpanel">
+                <section class="section">
+                    <h3 class="section-title">Find uses <span class="hint">Project panel to Timeline</span></h3>
+                    <div class="section-body">
+                        <p class="note">Lists where the selected Project items are used. Click a use to open the sequence there with the clip selected, then Alt-drag the replacement onto it.</p>
+                        <div class="grid-2">
+                            <button id="fu-find" title="List every use of the selected Project items in every sequence">Find uses</button>
+                            <button id="fu-select" title="Select every use of the selected Project items in the sequence open in the Timeline">Select in active</button>
+                        </div>
+                        <div id="fu-list" class="use-list" role="list" hidden></div>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <h3 class="section-title">Cleanup</h3>
+                    <div class="section-body">
+                        <p class="note">Consolidates duplicates and sorts the project into 01 Sequences, 02 Nested, Footage/&lt;extension&gt; and Generated bins. Empty bins are deleted.</p>
+                        <label class="check" title="Moves clips that are not used in any sequence into a temporary bin and deletes it"><input id="cleanup-unused" type="checkbox"> Remove unused clips</label>
+                        <label class="check" title="The selected items and bins, and everything inside them, are not moved or removed. Duplicates are not consolidated."><input id="cleanup-keep" type="checkbox"> Keep selection in place</label>
+                        <div class="grid-2">
+                            <button id="cleanup-organize" title="Consolidate duplicates and sort into bins">Organize project</button>
+                            <button id="cleanup-reduce" class="danger" title="Keeps the selected items and everything the selected sequences use, deletes everything else, then organizes">Reduce to selection</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <h3 class="section-title">Replace clips</h3>
+                    <div class="section-body">
+                        <p class="note">Relinks the selected duplicates to the original's media, then consolidates them so sequences use the original.</p>
+                        <div class="current">Original <span id="ri-original" class="value">none</span></div>
+                        <div class="grid-2">
+                            <button id="ri-set">Set original</button>
+                            <button data-cmd="replaceItems.replaceDuplicates">Replace duplicates</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Sequence: one tool, so no panel around it -->
+            <div class="tab-panel" data-tab="sequence" role="tabpanel">
+                <section class="section plain">
+                    <h3 class="section-title">Duplicate sequence <span class="hint">selected in Project panel, or active</span></h3>
+                    <div class="row">
+                        <input id="dup-width" type="number" min="16" max="16384" placeholder="Width" aria-label="Width">
+                        <span class="times">&times;</span>
+                        <input id="dup-height" type="number" min="16" max="16384" placeholder="Height" aria-label="Height">
+                        <button id="dup-get" class="icon-btn" title="Read size from the sequence" aria-label="Read size from the sequence">&#8635;</button>
+                    </div>
+                    <div class="tiles">
+                        <button class="dup-run" data-method="max" title="Copy, resize, then scale every clip so the original frame covers the new one">Duplicate (Max)</button>
+                        <button class="dup-run" data-method="min" title="Copy, resize, then scale every clip so the original frame fits inside the new one">Duplicate (Min)</button>
+                        <button class="dup-run" data-method="reframe" title="Premiere Auto Reframe Sequence at the new aspect ratio (follows the action)">Auto Reframe</button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Rename -->
+            <div class="tab-panel" data-tab="rename" role="tabpanel">
+                <div class="stack">
+                    <div class="field-label">Scope</div>
+                    <div class="segments" role="radiogroup" aria-label="Scope">
+                        <label class="check segment-check"><input type="radio" name="rn-scope" value="selected" checked> Selected</label>
+                        <label class="check segment-check" title="Everything inside the bins selected in the Project panel"><input type="radio" name="rn-scope" value="inBins"> In selected bins</label>
+                        <label class="check segment-check"><input type="radio" name="rn-scope" value="project"> Project</label>
+                    </div>
+                    <div class="row checks">
+                        <label class="check"><input id="rn-clips" type="checkbox" checked> Clips</label>
+                        <label class="check"><input id="rn-sequences" type="checkbox" checked> Sequences</label>
+                        <label class="check"><input id="rn-bins" type="checkbox"> Bins</label>
+                    </div>
+
+                    <p class="note">Each line in Find pairs with the same line in Replace with. Use <code>*</code> and <code>?</code> in Find as wildcards.</p>
+                    <div class="grid-2">
+                        <label>
+                            <div class="field-label">Find</div>
+                            <textarea id="rn-find" rows="3" wrap="off" spellcheck="false" placeholder="_v01&#10;16x9"></textarea>
+                        </label>
+                        <label>
+                            <div class="field-label">Replace with</div>
+                            <textarea id="rn-replace" rows="3" wrap="off" spellcheck="false" placeholder="_v02&#10;9x16"></textarea>
+                        </label>
+                    </div>
+                    <div class="grid-2">
+                        <input id="rn-prefix" type="text" placeholder="Prefix" aria-label="Prefix" spellcheck="false">
+                        <input id="rn-suffix" type="text" placeholder="Suffix" aria-label="Suffix" spellcheck="false">
+                    </div>
+                    <div class="row checks">
+                        <label class="check" title="Appends _01, _02, ... in Project panel order"><input id="rn-numbering" type="checkbox"> Number</label>
+                        <input id="rn-start" type="number" min="0" value="1" aria-label="Start number" title="Start number">
+                        <input id="rn-pad" type="number" min="1" max="10" value="2" aria-label="Digits" title="Digits">
+                    </div>
+                    <label class="check"><input id="rn-case" type="checkbox" checked> Match case</label>
+                    <label class="check" title="Replaces \ / : * ? &quot; &lt; &gt; | with _ and collapses repeated spaces"><input id="rn-clean" type="checkbox" checked> Replace characters not allowed in file names</label>
+                    <div class="grid-2">
+                        <button id="rn-preview">Preview</button>
+                        <button id="rn-rename" class="primary">Rename</button>
+                    </div>
+                    <pre id="rn-output" class="output" hidden></pre>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer class="footer">
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+        <button id="status-close" class="status-close" title="Dismiss" aria-label="Dismiss" hidden>&times;</button>
+        <span id="version" class="version"></span>
+    </footer>
+
+    <script src="js/cep.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

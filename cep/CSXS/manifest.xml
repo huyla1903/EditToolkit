@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ExtensionManifest Version="7.0"
+    ExtensionBundleId="com.lagiahuy.edittoolkit"
+    ExtensionBundleVersion="1.1.0"
+    ExtensionBundleName="EditToolkit"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <Author><![CDATA[La Gia Huy]]></Author>
+    <ExtensionList>
+        <Extension Id="com.lagiahuy.edittoolkit.panel" Version="1.1.0" />
+    </ExtensionList>
+    <ExecutionEnvironment>
+        <HostList>
+            <!-- Premiere Pro 2022 (22.0) and newer -->
+            <Host Name="PPRO" Version="[22.0,99.9]" />
+        </HostList>
+        <LocaleList>
+            <Locale Code="All" />
+        </LocaleList>
+        <RequiredRuntimeList>
+            <RequiredRuntime Name="CSXS" Version="11.0" />
+        </RequiredRuntimeList>
+    </ExecutionEnvironment>
+    <DispatchInfoList>
+        <Extension Id="com.lagiahuy.edittoolkit.panel">
+            <DispatchInfo>
+                <Resources>
+                    <MainPath>./index.html</MainPath>
+                </Resources>
+                <Lifecycle>
+                    <AutoVisible>true</AutoVisible>
+                </Lifecycle>
+                <UI>
+                    <Type>Panel</Type>
+                    <Menu>EditToolkit</Menu>
+                    <Geometry>
+                        <Size>
+                            <Height>640</Height>
+                            <Width>360</Width>
+                        </Size>
+                        <MinSize>
+                            <Height>160</Height>
+                            <Width>200</Width>
+                        </MinSize>
+                        <MaxSize>
+                            <Height>4000</Height>
+                            <Width>1200</Width>
+                        </MaxSize>
+                    </Geometry>
+                </UI>
+            </DispatchInfo>
+        </Extension>
+    </DispatchInfoList>
+</ExtensionManifest>
