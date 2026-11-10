@@ -1,10 +1,10 @@
 /*
 @title        EditToolkit host
-@version      1.1.0
+@version      0.1.1
 @author       La Gia Huy
 @since        2026-11-05
 @updated      2026-11-05
-@ae           ExtendScript (ECMA-262 3rd ed)
+@engine       ExtendScript (ECMA-262 3rd ed)
 @target       Premiere Pro 2022 (22.0)+
 @about        Entry point loaded by the EditToolkit CEP panel. Loads every tool module
               and exposes ET.run(command, args), which returns a JSON result string.

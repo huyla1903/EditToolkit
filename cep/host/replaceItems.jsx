@@ -1,5 +1,8 @@
 /*
 @title        Replace Items (host)
+@author       La Gia Huy
+@since        2026-11-05
+@updated      2026-11-05
 @about        Points selected duplicate clips at the media of a chosen original clip, then runs
               Consolidate Duplicates so Premiere merges them and updates the sequences.
               Premiere port of MotionToolkit/host/replaceItems.jsx. Premiere's scripting API cannot

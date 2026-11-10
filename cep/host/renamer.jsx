@@ -1,8 +1,11 @@
 /*
 @title        Rename (host)
+@author       La Gia Huy
+@since        2026-11-05
+@updated      2026-11-05
 @about        Batch renames Premiere project items. Combines the rule engine of
               MotionToolkit/host/renamer.jsx (line N of Find pairs with line N of Replace with,
-              * and ? are wildcards) with the options of BatchRename_Premiere_v1.1.jsx:
+              * and ? are wildcards) with the options of BatchRename_Premiere_v0.1.1.jsx:
               scope (selected items, contents of the selected bins, entire project), item types,
               prefix/suffix, numbering and cleaning illegal file-name characters.
               Every rename is its own undo step (Premiere has no undo groups).

@@ -1,14 +1,18 @@
 /*
- * EditToolkit (UXP) core: result objects, transactions and Premiere project helpers shared by
- * the tool modules. Same role as EditToolkit/host/util.jsx + project.jsx in the CEP version,
- * rewritten for the asynchronous UXP Premiere API (require("premierepro")).
- *
- * API notes (from @adobe/premierepro type definitions):
- * - Most getters return Promises; create*Action() calls are synchronous and only take effect
- *   when added to project.executeTransaction(), which is one undo step.
- * - Actions are created inside project.lockedAccess(), as Adobe recommends.
- * - Project items have getId(); folders need FolderItem.cast(), clips ClipProjectItem.cast().
- */
+@title        EditToolkit UXP core
+@author       La Gia Huy
+@since        2026-11-05
+@updated      2026-11-05
+@about        EditToolkit (UXP) core: result objects, transactions and Premiere project helpers shared by
+              the tool modules. Same role as EditToolkit/host/util.jsx + project.jsx in the CEP version,
+              rewritten for the asynchronous UXP Premiere API (require("premierepro")).
+
+              API notes (from @adobe/premierepro type definitions):
+              - Most getters return Promises; create*Action() calls are synchronous and only take effect
+                when added to project.executeTransaction(), which is one undo step.
+              - Actions are created inside project.lockedAccess(), as Adobe recommends.
+              - Project items have getId(); folders need FolderItem.cast(), clips ClipProjectItem.cast().
+*/
 (function () {
     "use strict";
 

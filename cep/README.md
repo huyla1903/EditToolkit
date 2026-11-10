@@ -1,25 +1,36 @@
 # EditToolkit (Premiere Pro extension)
 
-A dockable CEP panel for Premiere Pro, built like [`../MotionToolkit/`](../MotionToolkit/): same
-panel shell, styling and `{ ok, warn, message, data }` host protocol, with Premiere host modules.
+A dockable CEP panel for Premiere Pro, built like [`../MotionToolkit/`](../MotionToolkit/): same panel shell, styling and `{ ok, warn, message, data }` host protocol, with Premiere host modules.
+
+## 💡 Motivation
+
+Editors in Premiere Pro need the same housekeeping that MotionToolkit gives After Effects users: tidying the Project panel into bins, removing unused clips, merging duplicate clips, batch renaming, and making Max/Min versions of a sequence at another frame size. Premiere also has no built-in way to list where a clip is used across all sequences (only the reverse, Reveal in Project).
+
+EditToolkit brings these tools into one dockable panel, ported from MotionToolkit and the old standalone Premiere rename script:
 
 | Section | Ported from |
 | --- | --- |
 | Find uses (Project tab) | New: the reverse of Premiere's Reveal in Project |
-| Cleanup (Project tab) | `MotionToolkit/host/cleanup.jsx` (from `OCD_v3.2.jsx`) |
+| Cleanup (Project tab) | `MotionToolkit/host/cleanup.jsx` (from `OCD_v0.3.2.jsx`) |
 | Replace clips (Project tab) | `MotionToolkit/host/replaceItems.jsx` |
 | Duplicate sequence (Sequence tab) | Duplicate Comp in `MotionToolkit/host/expression.jsx` |
-| Rename | `MotionToolkit/host/renamer.jsx` + `_archive/BatchRename_Premiere_v1.1.jsx` |
+| Rename | `MotionToolkit/host/renamer.jsx` + `_archive/BatchRename_Premiere_v0.1.1.jsx` |
 
-The MotionToolkit Expression, Find & Replace Expressions, Presets and Reset tools have no
-Premiere counterpart here.
+The MotionToolkit Expression, Find & Replace Expressions, Presets and Reset tools have no Premiere counterpart here.
 
-Requires Premiere Pro 2022 or newer. Auto Reframe needs Premiere's Auto Reframe feature (2020+).
+## 🚀 Quick Start
 
-## Install (Windows)
+Requires Premiere Pro 2022 or newer on Windows. Auto Reframe needs Premiere's Auto Reframe feature (2020+).
 
-Double-click `install.bat`. This installs a standalone copy, so the folder can be deleted afterwards.
-`install.bat -Uninstall` removes the extension. To link instead of copying, run `install.ps1` directly:
+1. Double-click `install.bat`.
+2. Restart Premiere Pro.
+3. Open **Window > Extensions > EditToolkit** and dock it.
+
+## 📖 Usage
+
+### Install (Windows)
+
+Double-clicking `install.bat` installs a standalone copy, so the folder can be deleted afterwards. `install.bat -Uninstall` removes the extension. To link instead of copying, run `install.ps1` directly:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1          # link this folder (edits apply live)
@@ -27,11 +38,28 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -Copy    # standalone cop
 powershell -ExecutionPolicy Bypass -File .\install.ps1 -Uninstall
 ```
 
+Like MotionToolkit's installer, it turns on `PlayerDebugMode` for CSXS 11–13 so Premiere loads the unsigned extension, and installs to `%APPDATA%\Adobe\CEP\extensions\com.lagiahuy.edittoolkit`. A copy replaces the previous install completely (close Premiere Pro first; the installer stops with a message if a file is in use) and leaves out development files (`.debug`, `.git*`, the installer, this README).
+
 Restart Premiere Pro, then open **Window > Extensions > EditToolkit** and dock it.
 
-## Layout
+### Tool notes
 
-```
+- **Find uses** lists every use of the clips or sequences selected in the Project panel, across all sequences (video and audio tracks, up to 500 uses). Clicking a use opens that sequence, puts the playhead on the clip and selects it. *Select in active* selects every use in the sequence open in the Timeline. The scripting API cannot change a timeline clip's source, so replacing is done with Premiere's own **Alt-drag** of the new item onto the selected clip, or **Replace With Clip > From Bin**. Both keep effects, keyframes and duration. Uses inside a nested sequence are listed under that nested sequence, not under the sequences that contain it.
+- **Cleanup** sorts into `01 Sequences` (sequences not used in another sequence), `02 Nested`, `Footage/<file extension>` and `Generated` (titles, mattes, adjustment layers, bars and tone). Existing root bins with these names are reused; bins left empty are deleted. It first runs Premiere's Consolidate Duplicates, except with *Keep selection in place*. The scripting API cannot delete a clip, so *Remove unused clips* and *Reduce to selection* move the items into a temporary bin and delete that bin. Usage is read from the clips on the tracks of every sequence; clips used only inside a merged clip look unused.
+- **Replace clips** cannot swap a clip's source in a sequence (no API for it). It relinks each selected duplicate to the original's file (`changeMediaPath`), then runs Consolidate Duplicates, which merges them and points the sequences at one clip. Clips with different in/out points may stay as separate items, but they play the original's media. Sequences and generated media are skipped.
+- **Duplicate sequence** works on the sequence selected in the Project panel, or else the active one. Max/Min clone the sequence, set the new frame size and multiply Motion > Scale (and Scale Width) of every video clip by the cover/contain factor; Position offsets from the centre are scaled too, keyframes included. Not yet checked: clips with *Scale to Frame Size* turned on may also be rescaled by Premiere itself and come out scaled twice, so check them. Auto Reframe uses Premiere's own reframing at the new aspect ratio.
+- **Rename**: line N of Find pairs with line N of Replace with; `*` and `?` are wildcards. Then prefix/suffix, then `_01`-style numbering in Project panel order.
+
+### Differences from After Effects
+
+- **No undo groups.** Premiere's ExtendScript has no `beginUndoGroup`, so every rename, move or property change is its own undo step. Use Preview before Rename, and save before Reduce.
+- **0-based collections**: `bin.children[i]`, `sequence.videoTracks[i]`, `track.clips[i]`.
+- **No parent property** on project items: `host/project.jsx` walks the tree from the root.
+- **Selection** comes from `app.getCurrentProjectViewSelection()` (the last active Project panel), falling back to every open project view.
+
+### Layout
+
+```text
 CSXS/manifest.xml   extension id, host (PPRO 22.0+), panel size
 index.html          panel markup: a rail of tabs, each a .tab-panel of sections
 css/style.css       MotionToolkit's stylesheet plus the Rename scope / checkbox rows
@@ -45,48 +73,45 @@ host/*.jsx          one ExtendScript module per tool
 .debug              remote debugging on http://localhost:8093
 ```
 
-To add a tool, create `host/myTool.jsx` (`ET.myTool = {...}`), add it to `MODULES` in
-`host/main.jsx`, and add `<button data-cmd="myTool.fn">` to the right `.tab-panel` of `index.html`.
-After editing, close and reopen the panel to reload it.
+To add a tool, create `host/myTool.jsx` (`ET.myTool = {...}`), add it to `MODULES` in `host/main.jsx`, and add `<button data-cmd="myTool.fn">` to the right `.tab-panel` of `index.html`. After editing, close and reopen the panel to reload it.
 
-## Differences from After Effects
-
-- **No undo groups.** Premiere's ExtendScript has no `beginUndoGroup`, so every rename, move or
-  property change is its own undo step. Use Preview before Rename, and save before Reduce.
-- **0-based collections**: `bin.children[i]`, `sequence.videoTracks[i]`, `track.clips[i]`.
-- **No parent property** on project items: `host/project.jsx` walks the tree from the root.
-- **Selection** comes from `app.getCurrentProjectViewSelection()` (the last active Project panel),
-  falling back to every open project view.
-
-## Tool notes
-
-- **Find uses** lists every use of the clips or sequences selected in the Project panel, across
-  all sequences (video and audio tracks, up to 500 uses). Clicking a use opens that sequence, puts
-  the playhead on the clip and selects it. *Select in active* selects every use in the sequence
-  open in the Timeline. The scripting API cannot change a timeline clip's source, so replacing is
-  done with Premiere's own **Alt-drag** of the new item onto the selected clip, or
-  **Replace With Clip > From Bin**. Both keep effects, keyframes and duration. Uses inside a nested
-  sequence are listed under that nested sequence, not under the sequences that contain it.
-- **Cleanup** sorts into `01 Sequences` (sequences not used in another sequence), `02 Nested`,
-  `Footage/<file extension>` and `Generated` (titles, mattes, adjustment layers, bars and tone).
-  Existing root bins with these names are reused; bins left empty are deleted. It first runs
-  Premiere's Consolidate Duplicates, except with *Keep selection in place*.
-  The scripting API cannot delete a clip, so *Remove unused clips* and *Reduce to selection* move
-  the items into a temporary bin and delete that bin. Usage is read from the clips on the tracks
-  of every sequence; clips used only inside a merged clip look unused.
-- **Replace clips** cannot swap a clip's source in a sequence (no API for it). It relinks each
-  selected duplicate to the original's file (`changeMediaPath`), then runs Consolidate Duplicates,
-  which merges them and points the sequences at one clip. Clips with different in/out points may
-  stay as separate items, but they play the original's media. Sequences and generated media are skipped.
-- **Duplicate sequence** works on the sequence selected in the Project panel, or else the active
-  one. Max/Min clone the sequence, set the new frame size and multiply Motion > Scale (and Scale
-  Width) of every video clip by the cover/contain factor; Position offsets from the centre are
-  scaled too, keyframes included. Not yet checked: clips with *Scale to Frame Size* turned on
-  may also be rescaled by Premiere itself and come out scaled twice, so check them.
-  Auto Reframe uses Premiere's own reframing at the new aspect ratio.
-- **Rename**: line N of Find pairs with line N of Replace with; `*` and `?` are wildcards. Then
-  prefix/suffix, then `_01`-style numbering in Project panel order.
-
-## Distributing a signed package (optional)
+### Distributing a signed package (optional)
 
 Same as MotionToolkit: sign the folder with Adobe's `ZXPSignCmd`, and never commit the `.p12`.
+
+## 🤝 Contributing
+
+### Clone the repo
+
+EditToolkit lives in the `EditToolkit` repository:
+
+```bash
+git clone https://github.com/huyla1903/EditToolkit.git
+cd EditToolkit
+```
+
+### Run it locally
+
+Link your working copy into Premiere Pro (this also enables `PlayerDebugMode`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+Restart Premiere Pro and open **Window > Extensions > EditToolkit**. After each edit, close and reopen the panel. Host code is ExtendScript (ES3); see [`../CLAUDE.md`](../CLAUDE.md). The panel shell (`js/cep.js`, `install.ps1`/`install.bat`, `fonts/`, generic parts of `host/util.jsx` and `css/style.css`) is shared with MotionToolkit, so a fix there probably belongs in both. Rename rules and scale maths are duplicated in [`../EditToolkitUXP/`](../EditToolkitUXP/); keep both in sync.
+
+### Test your changes
+
+There is no automated test suite. Test by hand in Premiere Pro 2022 or newer, on a copy of a project (Premiere has no undo groups, so a run can take many undo steps to revert):
+
+1. Open a test project with a few bins, clips, a nested sequence and duplicate clips.
+2. Open the panel, select the items in the Project panel (or open a sequence for Duplicate sequence), and click the changed tool's button.
+3. Check the status bar at the bottom of the panel for the tool's message, with no error.
+4. Check the result: bins and clip names in the Project panel, uses listed by Find uses, or the frame size and Motion > Scale / Position of clips in a duplicated sequence.
+5. If something fails silently, open `http://localhost:8093` in Chrome while the panel is open and check the console.
+
+Say in the pull request which Premiere Pro version you tested in, or that the change has not been run in Premiere.
+
+### Submit a pull request
+
+If you'd like to contribute, please fork the repository and open a pull request to the `main` branch.

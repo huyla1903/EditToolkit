@@ -1,8 +1,12 @@
 /*
- * EditToolkit panel logic. Every tool action calls ET.run(command, args) in
- * Premiere Pro and shows the returned { ok, warn, message, data } in the status bar.
- * The plumbing (callHost, run, tabs, theme, state) is the same as MotionToolkit/js/main.js.
- */
+@title        EditToolkit panel
+@author       La Gia Huy
+@since        2026-11-05
+@updated      2026-11-05
+@about        EditToolkit panel logic. Every tool action calls ET.run(command, args) in
+              Premiere Pro and shows the returned { ok, warn, message, data } in the status bar.
+              The plumbing (callHost, run, tabs, theme, state) is the same as MotionToolkit/js/main.js.
+*/
 (function () {
     "use strict";
 

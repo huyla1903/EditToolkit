@@ -1,10 +1,14 @@
 /*
- * Duplicate sequence (UXP). Clones the sequence selected in the Project panel (or the active
- * one), sets the new frame size and rescales every video clip's Motion > Scale, Scale Width and
- * Position (keyframes included) so the original frame covers (max) or fits inside (min) the
- * new one. Two undo steps: the clone, then rename + resize + rescale.
- * The UXP API has no Auto Reframe, so that button exists only in the CEP version.
- */
+@title        Duplicate sequence (UXP)
+@author       La Gia Huy
+@since        2026-11-05
+@updated      2026-11-05
+@about        Duplicate sequence (UXP). Clones the sequence selected in the Project panel (or the active
+              one), sets the new frame size and rescales every video clip's Motion > Scale, Scale Width and
+              Position (keyframes included) so the original frame covers (max) or fits inside (min) the
+              new one. Two undo steps: the clone, then rename + resize + rescale.
+              The UXP API has no Auto Reframe, so that button exists only in the CEP version.
+*/
 (function () {
     "use strict";
 

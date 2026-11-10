@@ -1,5 +1,8 @@
 /*
 @title        EditToolkit project helpers
+@author       La Gia Huy
+@since        2026-11-05
+@updated      2026-11-05
 @about        Premiere project-tree helpers shared by the tool modules: walking bins,
               item kinds, Project panel selection, sequence lookups and clip usage.
               Premiere collections are 0-based (bin.children[i], i < numItems).

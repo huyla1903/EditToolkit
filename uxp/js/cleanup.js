@@ -1,13 +1,17 @@
 /*
- * Cleanup (UXP). Same bins and options as EditToolkit/host/cleanup.jsx:
- * 01 Sequences, 02 Nested, Footage/<extension>, Generated; optional removal of clips no sequence
- * uses; Reduce to selection; Keep selection in place.
- * Differences from the CEP version:
- * - Items are removed directly (FolderItem.createRemoveItemAction), not via a temporary bin.
- * - The UXP API has no Consolidate Duplicates, so that step is left out
- *   (Edit > Consolidate Duplicates in Premiere does it).
- * - Undo: removing, creating bins, moving and deleting empty bins are one step each.
- */
+@title        Cleanup (UXP)
+@author       La Gia Huy
+@since        2026-11-05
+@updated      2026-11-05
+@about        Cleanup (UXP). Same bins and options as EditToolkit/host/cleanup.jsx:
+              01 Sequences, 02 Nested, Footage/<extension>, Generated; optional removal of clips no sequence
+              uses; Reduce to selection; Keep selection in place.
+              Differences from the CEP version:
+              - Items are removed directly (FolderItem.createRemoveItemAction), not via a temporary bin.
+              - The UXP API has no Consolidate Duplicates, so that step is left out
+                (Edit > Consolidate Duplicates in Premiere does it).
+              - Undo: removing, creating bins, moving and deleting empty bins are one step each.
+*/
 (function () {
     "use strict";
 

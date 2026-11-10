@@ -1,8 +1,12 @@
 /*
- * EditToolkit (UXP) panel logic. Same flow as EditToolkit/js/main.js, but the tools are plain
- * async functions in this context (window.ET.*) instead of ExtendScript behind evalScript.
- * Every tool returns { ok, warn, message, data }, shown in the status bar.
- */
+@title        EditToolkit UXP panel
+@author       La Gia Huy
+@since        2026-11-05
+@updated      2026-11-05
+@about        EditToolkit (UXP) panel logic. Same flow as EditToolkit/js/main.js, but the tools are plain
+              async functions in this context (window.ET.*) instead of ExtendScript behind evalScript.
+              Every tool returns { ok, warn, message, data }, shown in the status bar.
+*/
 (function () {
     "use strict";
 

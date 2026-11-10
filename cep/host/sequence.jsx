@@ -1,5 +1,8 @@
 /*
 @title        Sequence (host)
+@author       La Gia Huy
+@since        2026-11-05
+@updated      2026-11-05
 @about        Duplicates a sequence at another frame size. Premiere port of the
               Duplicate Comp tool in MotionToolkit/host/expression.jsx.
               - "max" / "min": clones the sequence, changes its frame size and rescales every

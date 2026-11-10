@@ -6,12 +6,29 @@
     1. Enables unsigned extensions (PlayerDebugMode=1 for CSXS 11-13).
     2. Links (default) or copies this folder into %APPDATA%\Adobe\CEP\extensions.
        A link means edits in this folder show up after reopening the panel.
-    Same as MotionToolkit/install.ps1 with another extension id.
+       A copy is always fresh: the previous install is removed first, so files from
+       older versions do not linger, and development files are left out.
+    Same as MotionToolkit/install.ps1 with another extension id, minus its cleanup of
+    old After Effects ScriptUI scripts.
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File .\install.ps1            # link (for development)
     powershell -ExecutionPolicy Bypass -File .\install.ps1 -Copy      # standalone copy (for colleagues)
     powershell -ExecutionPolicy Bypass -File .\install.ps1 -Uninstall
+
+.NOTES
+    @title        EditToolkit installer
+    @version      0.2.0
+    @author       La Gia Huy
+    @since        2026-11-05
+    @updated      2026-11-10
+    @engine       Windows PowerShell 5.1
+    @target       Windows; Premiere Pro 2022+ (CEP)
+    @about        Installs the EditToolkit CEP extension for Premiere Pro (current user).
+                  Copy installs are fresh (old files removed, dev files left out).
+    @changelog    0.1.0  Link or copy install, PlayerDebugMode, uninstall.
+                  0.2.0  Clear message when files are in use; dev files (.debug, .git*, installer,
+                         README) not copied.
 #>
 param(
     [switch]$Copy,
@@ -24,14 +41,21 @@ $source = $PSScriptRoot
 $extensionsDir = Join-Path $env:APPDATA 'Adobe\CEP\extensions'
 $target = Join-Path $extensionsDir 'com.lagiahuy.edittoolkit'
 
+# Files and folders in this folder that are only for development.
+$devOnly = @('install.ps1', 'install.bat', 'README.md', '.debug', '.git', '.gitignore', '.gitattributes', '.vscode')
+
 function Remove-Target {
     if (-not (Test-Path $target)) { return }
     $item = Get-Item $target -Force
     if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
         # Removes only the link, never the linked source folder.
         [IO.Directory]::Delete($target, $false)
-    } else {
+        return
+    }
+    try {
         Remove-Item $target -Recurse -Force
+    } catch {
+        throw "Could not remove the previous install at $target (a file is in use). Close Premiere Pro and run the installer again. ($($_.Exception.Message))"
     }
 }
 
@@ -59,7 +83,7 @@ Remove-Target
 if ($Copy) {
     New-Item -ItemType Directory -Path $target | Out-Null
     Get-ChildItem -Path $source -Force |
-        Where-Object { $_.Name -notin @('install.ps1', 'install.bat', 'README.md') } |
+        Where-Object { $_.Name -notin $devOnly } |
         Copy-Item -Destination $target -Recurse
     Write-Host "Copied extension to $target"
 } else {

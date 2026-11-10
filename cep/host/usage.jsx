@@ -1,5 +1,8 @@
 /*
 @title        Find uses (host)
+@author       La Gia Huy
+@since        2026-11-05
+@updated      2026-11-05
 @about        The reverse of Premiere's Reveal in Project: lists where the items selected in the
               Project panel are used on the tracks of every sequence, and opens a sequence with
               the playhead on a chosen use and that clip selected. Replacing the clip is then

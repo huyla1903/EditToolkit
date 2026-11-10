@@ -1,5 +1,8 @@
 /*
 @title        EditToolkit util
+@author       La Gia Huy
+@since        2026-11-05
+@updated      2026-11-05
 @about        Shared helpers: result objects and JSON serialisation.
               Same as MotionToolkit/host/util.jsx minus the After Effects lookups.
 */

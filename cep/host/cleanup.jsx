@@ -1,5 +1,8 @@
 /*
 @title        Cleanup (host)
+@author       La Gia Huy
+@since        2026-11-05
+@updated      2026-11-05
 @about        Organizes a Premiere project into standard bins, optionally removes clips that are
               not used in any sequence, or reduces the project to the selected items and what
               they use. Premiere port of MotionToolkit/host/cleanup.jsx.

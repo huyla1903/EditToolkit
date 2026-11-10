@@ -1,9 +1,13 @@
 /*
- * Find uses (UXP). The reverse of Premiere's Reveal in Project: lists where the items selected
- * in the Project panel are used, and opens a sequence with the playhead on a chosen use and that
- * clip selected. Replacing is then Premiere's own Alt-drag or Replace With Clip > From Bin.
- * Same behaviour as EditToolkit/host/usage.jsx.
- */
+@title        Find uses (UXP)
+@author       La Gia Huy
+@since        2026-11-05
+@updated      2026-11-05
+@about        Find uses (UXP). The reverse of Premiere's Reveal in Project: lists where the items selected
+              in the Project panel are used, and opens a sequence with the playhead on a chosen use and that
+              clip selected. Replacing is then Premiere's own Alt-drag or Replace With Clip > From Bin.
+              Same behaviour as EditToolkit/host/usage.jsx.
+*/
 (function () {
     "use strict";
 

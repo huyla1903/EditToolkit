@@ -1,9 +1,13 @@
 /*
- * Replace clips (UXP). Relinks the selected duplicate clips to the original's media file.
- * Differences from EditToolkit/host/replaceItems.jsx: the UXP API has no Consolidate Duplicates,
- * so the relinked duplicates stay in the project (they play the original's media). Run
- * Edit > Consolidate Duplicates afterwards to merge them. changeMediaFilePath is not undoable.
- */
+@title        Replace clips (UXP)
+@author       La Gia Huy
+@since        2026-11-05
+@updated      2026-11-05
+@about        Replace clips (UXP). Relinks the selected duplicate clips to the original's media file.
+              Differences from EditToolkit/host/replaceItems.jsx: the UXP API has no Consolidate Duplicates,
+              so the relinked duplicates stay in the project (they play the original's media). Run
+              Edit > Consolidate Duplicates afterwards to merge them. changeMediaFilePath is not undoable.
+*/
 (function () {
     "use strict";
 

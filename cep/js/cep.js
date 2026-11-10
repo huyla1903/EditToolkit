@@ -1,7 +1,11 @@
 /*
- * Minimal replacement for Adobe's CSInterface.js, covering only what EditToolkit needs.
- * Copied from MotionToolkit/js/cep.js.
- */
+@title        EditToolkit CEP bridge
+@author       La Gia Huy
+@since        2026-11-05
+@updated      2026-11-05
+@about        Minimal replacement for Adobe's CSInterface.js, covering only what EditToolkit needs.
+              Copied from MotionToolkit/js/cep.js.
+*/
 window.CEP = (function () {
     "use strict";
 
