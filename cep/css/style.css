@@ -70,6 +70,11 @@
     box-sizing: border-box;
 }
 
+/* Layout classes such as .stack set display, which would otherwise override [hidden]. */
+[hidden] {
+    display: none !important;
+}
+
 html,
 body {
     margin: 0;

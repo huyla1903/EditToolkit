@@ -11,6 +11,7 @@
             <button class="rail-entry" role="tab" data-tab="project" title="Organize bins and swap duplicate clips">Project</button>
             <button class="rail-entry" role="tab" data-tab="sequence" title="Duplicate a sequence at another frame size">Sequence</button>
             <button class="rail-entry" role="tab" data-tab="rename" title="Batch rename project items">Rename</button>
+            <button class="rail-entry" role="tab" data-tab="render" title="Send sequences to Media Encoder with prefix/suffix file names">Render</button>
         </nav>
 
         <main class="body">
@@ -50,6 +51,14 @@
                             <button id="ri-set">Set original</button>
                             <button data-cmd="replaceItems.replaceDuplicates">Replace duplicates</button>
                         </div>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <h3 class="section-title">Replace in timeline <span class="hint">keep timestamp</span></h3>
+                    <div class="section-body">
+                        <p class="note">Select the clip in the Timeline, then the replacement clip or sequence in the Project panel. The button sets the replacement's In mark to the clip's in point; then use Replace With Clip &gt; From Bin (or Alt-drag) to swap it with effects and duration kept.</p>
+                        <button data-cmd="replaceItems.matchInPoint" title="Set the In mark of the Project panel item to the in point of the clip selected in the Timeline">Match In point</button>
                     </div>
                 </section>
             </div>
@@ -115,6 +124,69 @@
                     </div>
                     <pre id="rn-output" class="output" hidden></pre>
                 </div>
+            </div>
+
+            <!-- Render: send sequences to Media Encoder -->
+            <div class="tab-panel" data-tab="render" role="tabpanel">
+                <section class="section plain stack">
+                    <h3 class="section-title">Sequences</h3>
+                    <select id="rq-source" aria-label="Which sequences">
+                        <option value="selected">Selected in Project panel, or active</option>
+                        <option value="all">All sequences in the project</option>
+                        <option value="keywords">Names containing keywords</option>
+                    </select>
+                    <div id="rq-keywords-box" class="stack">
+                        <textarea id="rq-keywords" rows="3" wrap="off" spellcheck="false" placeholder="16x9&#10;EN" aria-label="Keywords" title="One keyword per line or comma-separated. Not case-sensitive."></textarea>
+                        <label class="check" title="Off: a sequence is sent when its name contains any of the keywords"><input id="rq-match-all" type="checkbox"> Match every keyword</label>
+                    </div>
+                    <select id="rq-range" aria-label="Range">
+                        <option value="entire">Entire sequence</option>
+                        <option value="inOut">Sequence In to Out</option>
+                    </select>
+                </section>
+
+                <section class="section plain stack">
+                    <h3 class="section-title">Output</h3>
+                    <div class="row">
+                        <input id="rq-folder" type="text" placeholder="Output folder (empty: project folder)" aria-label="Output folder" spellcheck="false">
+                        <button id="rq-folder-browse" class="icon-btn" title="Browse for the output folder" aria-label="Browse for the output folder">&hellip;</button>
+                    </div>
+                    <div class="row">
+                        <input id="rq-preset" type="text" placeholder="Preset .epr (empty = H.264 Match Source - High bitrate)" aria-label="Media Encoder preset" spellcheck="false" title="Save a preset in Media Encoder (Preset Browser > Export) or Premiere's Export Settings, then pick the .epr file">
+                        <button id="rq-preset-browse" class="icon-btn" title="Browse for the .epr preset" aria-label="Browse for the .epr preset">&hellip;</button>
+                    </div>
+                    <div class="field-label">File name</div>
+                    <select id="rq-name" aria-label="File name from">
+                        <option value="name">Sequence name</option>
+                        <option value="csv">CSV size map</option>
+                    </select>
+                    <div id="rq-csv-box" class="stack">
+                        <div class="row">
+                            <input id="rq-csv" type="text" placeholder="CSV size map" aria-label="CSV size map" spellcheck="false">
+                            <button id="rq-csv-browse" class="icon-btn" title="Browse for the CSV size map" aria-label="Browse for the CSV size map">&hellip;</button>
+                        </div>
+                        <p class="note">Headers <code>Display name</code>, <code>PX Wide</code>, <code>PX High</code>, optional <code>PIXEL MAP</code>. Names: <code>DisplayName_WxH</code>; sequences named <code>WxH_in_WxH</code> get the pixel map.</p>
+                    </div>
+                    <div class="grid-2">
+                        <label>
+                            <div class="field-label">Prefix</div>
+                            <input id="rq-prefix" type="text" placeholder="Optional" aria-label="Prefix" spellcheck="false" title="An underscore is added if missing">
+                        </label>
+                        <label>
+                            <div class="field-label">Suffix</div>
+                            <select id="rq-suffix" aria-label="Suffix">
+                                <option value="none">None</option>
+                                <option value="timestamp">Timestamp YYMMDDHHMM</option>
+                                <option value="custom">Custom</option>
+                            </select>
+                        </label>
+                    </div>
+                    <input id="rq-custom" type="text" placeholder="_V01a" aria-label="Custom suffix" spellcheck="false" title="Include a leading underscore if needed">
+                    <label class="check" title="Starts encoding in Media Encoder right after the sequences are queued"><input id="rq-start" type="checkbox"> Start the queue</label>
+                </section>
+
+                <button id="rq-ame" class="primary" title="Send the sequences to the Adobe Media Encoder queue">Send to Media Encoder</button>
+                <pre id="rq-output" class="output" hidden></pre>
             </div>
         </main>
     </div>

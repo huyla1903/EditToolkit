@@ -2,7 +2,7 @@
 @title        EditToolkit panel
 @author       La Gia Huy
 @since        2026-11-05
-@updated      2026-11-05
+@updated      2026-11-30
 @about        EditToolkit panel logic. Every tool action calls ET.run(command, args) in
               Premiere Pro and shows the returned { ok, warn, message, data } in the status bar.
               The plumbing (callHost, run, tabs, theme, state) is the same as MotionToolkit/js/main.js.
@@ -449,6 +449,130 @@
         });
     }
 
+    // Render tab: settings are remembered; notes from the run go to the output box.
+    function initRender() {
+        var source = $("rq-source");
+        var keywords = $("rq-keywords");
+        var matchAll = $("rq-match-all");
+        var range = $("rq-range");
+        var folder = $("rq-folder");
+        var preset = $("rq-preset");
+        var nameMode = $("rq-name");
+        var csv = $("rq-csv");
+        var prefix = $("rq-prefix");
+        var suffix = $("rq-suffix");
+        var custom = $("rq-custom");
+        var start = $("rq-start");
+        var output = $("rq-output");
+        var ameBtn = $("rq-ame");
+        var ameLabel = ameBtn.textContent;
+        var saved = uiState.render || {};
+        var armTimer = null;
+
+        function setSelect(select, value, fallback) {
+            select.value = value === undefined ? fallback : value;
+            if (select.value !== value) {
+                select.value = fallback;
+            }
+        }
+
+        setSelect(source, saved.source, "selected");
+        keywords.value = saved.keywords || "";
+        matchAll.checked = saved.matchAll === true;
+        setSelect(range, saved.range, "entire");
+        folder.value = saved.folder || "";
+        preset.value = saved.preset || "";
+        setSelect(nameMode, saved.nameMode, "name");
+        csv.value = saved.csvPath || "";
+        prefix.value = saved.prefix || "";
+        setSelect(suffix, saved.suffixMode, "none");
+        custom.value = saved.customSuffix !== undefined ? saved.customSuffix : "_V01a";
+        start.checked = saved.startQueue === true;
+
+        function updateVisibility() {
+            $("rq-keywords-box").hidden = source.value !== "keywords";
+            $("rq-csv-box").hidden = nameMode.value !== "csv";
+            custom.hidden = suffix.value !== "custom";
+        }
+
+        function options() {
+            return {
+                source: source.value,
+                keywords: keywords.value,
+                matchAll: matchAll.checked,
+                range: range.value,
+                folder: folder.value,
+                preset: preset.value,
+                nameMode: nameMode.value,
+                csvPath: csv.value,
+                prefix: prefix.value,
+                suffixMode: suffix.value,
+                customSuffix: custom.value,
+                startQueue: start.checked
+            };
+        }
+
+        function store() {
+            uiState.render = options();
+            saveState();
+            updateVisibility();
+        }
+
+        [source, keywords, matchAll, range, folder, preset, nameMode, csv, prefix, suffix, custom, start].forEach(function (el) {
+            el.addEventListener("change", store);
+        });
+        updateVisibility();
+
+        function browse(button, command, input) {
+            run(button, command, [input.value]).then(function (res) {
+                if (res.ok && res.data) {
+                    input.value = res.data.path;
+                    store();
+                }
+            });
+        }
+
+        $("rq-folder-browse").addEventListener("click", function () {
+            browse(this, "render.chooseFolder", folder);
+        });
+        $("rq-preset-browse").addEventListener("click", function () {
+            browse(this, "render.choosePreset", preset);
+        });
+        $("rq-csv-browse").addEventListener("click", function () {
+            browse(this, "render.chooseCsv", csv);
+        });
+
+        function submit() {
+            store();
+            output.hidden = true;
+            run(ameBtn, "render.run", [options()]).then(function (res) {
+                var lines = res.data && res.data.lines ? res.data.lines : [];
+                output.textContent = lines.join("\n");
+                output.hidden = lines.length === 0;
+            });
+        }
+
+        function disarm() {
+            clearTimeout(armTimer);
+            armTimer = null;
+            ameBtn.classList.remove("danger", "is-armed");
+            ameBtn.textContent = ameLabel;
+        }
+
+        // Sending every sequence (nested ones included) needs a second click within 4s.
+        ameBtn.addEventListener("click", function () {
+            if (source.value === "all" && !armTimer) {
+                ameBtn.classList.add("danger", "is-armed");
+                ameBtn.textContent = "Click again";
+                setStatus("This sends every sequence in the project to Media Encoder, nested ones included. Click again within 4s to continue.", "warn");
+                armTimer = setTimeout(disarm, 4000);
+                return;
+            }
+            disarm();
+            submit();
+        });
+    }
+
     // ---------------------------------------------------------------- start
 
     statusClose.addEventListener("click", function () {
@@ -465,5 +589,6 @@
     initFindUses();
     initDuplicateSequence();
     initRenamer();
+    initRender();
     loadHost();
 })();

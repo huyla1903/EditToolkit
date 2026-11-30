@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ExtensionManifest Version="7.0"
     ExtensionBundleId="com.lagiahuy.edittoolkit"
-    ExtensionBundleVersion="0.1.1"
+    ExtensionBundleVersion="0.1.2"
     ExtensionBundleName="EditToolkit"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
     <Author><![CDATA[La Gia Huy]]></Author>
     <ExtensionList>
-        <Extension Id="com.lagiahuy.edittoolkit.panel" Version="0.1.1" />
+        <Extension Id="com.lagiahuy.edittoolkit.panel" Version="0.1.2" />
     </ExtensionList>
     <ExecutionEnvironment>
         <HostList>

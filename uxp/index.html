@@ -10,6 +10,7 @@
             <div class="tab" role="tab" tabindex="0" data-tab="project" title="Find uses, organize bins, swap duplicate clips">Project</div>
             <div class="tab" role="tab" tabindex="0" data-tab="sequence" title="Duplicate a sequence at another frame size">Sequence</div>
             <div class="tab" role="tab" tabindex="0" data-tab="rename" title="Batch rename project items">Rename</div>
+            <div class="tab" role="tab" tabindex="0" data-tab="render" title="Send sequences to Media Encoder with prefix/suffix file names">Render</div>
         </div>
 
         <div class="body">
@@ -43,6 +44,14 @@
                     <div class="row">
                         <sp-button variant="secondary" id="ri-set">Set original</sp-button>
                         <sp-button variant="secondary" id="ri-replace">Replace duplicates</sp-button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <sp-detail>REPLACE IN TIMELINE (KEEP TIMESTAMP)</sp-detail>
+                    <sp-body size="S">Select the clip in the Timeline, then the replacement clip or sequence in the Project panel. The button sets the replacement's In mark to the clip's in point; then use Replace With Clip &gt; From Bin (or Alt-drag) to swap it with effects and duration kept.</sp-body>
+                    <div class="row">
+                        <sp-button variant="secondary" id="ri-match-in" title="Set the In mark of the Project panel item to the in point of the clip selected in the Timeline">Match In point</sp-button>
                     </div>
                 </div>
             </div>
@@ -109,6 +118,78 @@
                     <div id="rn-output" class="output hidden"></div>
                 </div>
             </div>
+
+            <!-- Render: send sequences to Media Encoder -->
+            <div class="tab-panel" data-tab="render">
+                <div class="section plain">
+                    <sp-detail>SEQUENCES</sp-detail>
+                    <sp-picker id="rq-source" label="Which sequences">
+                        <sp-menu slot="options">
+                            <sp-menu-item value="selected" selected>Selected in Project panel, or active</sp-menu-item>
+                            <sp-menu-item value="all">All sequences in the project</sp-menu-item>
+                            <sp-menu-item value="keywords">Names containing keywords</sp-menu-item>
+                        </sp-menu>
+                    </sp-picker>
+                    <div id="rq-keywords-box" class="col hidden">
+                        <textarea id="rq-keywords" placeholder="16x9, EN" title="One keyword per line or comma-separated. Not case-sensitive."></textarea>
+                        <sp-checkbox id="rq-match-all" title="Off: a sequence is sent when its name contains any of the keywords">Match every keyword</sp-checkbox>
+                    </div>
+                    <sp-picker id="rq-range" label="Range">
+                        <sp-menu slot="options">
+                            <sp-menu-item value="entire" selected>Entire sequence</sp-menu-item>
+                            <sp-menu-item value="inOut">Sequence In to Out</sp-menu-item>
+                        </sp-menu>
+                    </sp-picker>
+                </div>
+
+                <div class="section plain">
+                    <sp-detail>OUTPUT</sp-detail>
+                    <div class="row">
+                        <sp-textfield id="rq-folder" placeholder="Output folder (empty: project folder)"></sp-textfield>
+                        <sp-action-button id="rq-folder-browse" title="Browse for the output folder">...</sp-action-button>
+                    </div>
+                    <div class="row">
+                        <sp-textfield id="rq-preset" placeholder="Preset .epr (empty: H.264 Match Source - High bitrate)" title="Save a preset in Media Encoder (Preset Browser > Export) or Premiere's Export Settings, then pick the .epr file"></sp-textfield>
+                        <sp-action-button id="rq-preset-browse" title="Browse for the .epr preset">...</sp-action-button>
+                    </div>
+                    <sp-label>File name</sp-label>
+                    <sp-picker id="rq-name" label="File name from">
+                        <sp-menu slot="options">
+                            <sp-menu-item value="name" selected>Sequence name</sp-menu-item>
+                            <sp-menu-item value="csv">CSV size map</sp-menu-item>
+                        </sp-menu>
+                    </sp-picker>
+                    <div id="rq-csv-box" class="col hidden">
+                        <div class="row">
+                            <sp-textfield id="rq-csv" placeholder="CSV size map"></sp-textfield>
+                            <sp-action-button id="rq-csv-browse" title="Browse for the CSV size map">...</sp-action-button>
+                        </div>
+                        <sp-body size="S">Headers Display name, PX Wide, PX High, optional PIXEL MAP. Names: DisplayName_WxH; sequences named WxH_in_WxH get the pixel map.</sp-body>
+                    </div>
+                    <div class="row top">
+                        <div class="col">
+                            <sp-label>Prefix</sp-label>
+                            <sp-textfield id="rq-prefix" placeholder="Optional" title="An underscore is added if missing"></sp-textfield>
+                        </div>
+                        <div class="col">
+                            <sp-label>Suffix</sp-label>
+                            <sp-picker id="rq-suffix" label="Suffix">
+                                <sp-menu slot="options">
+                                    <sp-menu-item value="none" selected>None</sp-menu-item>
+                                    <sp-menu-item value="timestamp">Timestamp YYMMDDHHMM</sp-menu-item>
+                                    <sp-menu-item value="custom">Custom</sp-menu-item>
+                                </sp-menu>
+                            </sp-picker>
+                        </div>
+                    </div>
+                    <sp-textfield id="rq-custom" class="hidden" placeholder="_V01a" title="Include a leading underscore if needed"></sp-textfield>
+                    <sp-checkbox id="rq-start" title="Starts encoding in Media Encoder right after the sequences are queued">Start the queue</sp-checkbox>
+                    <div class="row">
+                        <sp-button variant="cta" id="rq-ame" title="Send the sequences to the Adobe Media Encoder queue">Send to Media Encoder</sp-button>
+                    </div>
+                    <div id="rq-output" class="output hidden"></div>
+                </div>
+            </div>
         </div>
 
         <div class="footer">
@@ -124,6 +205,7 @@
     <script src="js/replaceItems.js"></script>
     <script src="js/sequence.js"></script>
     <script src="js/usage.js"></script>
+    <script src="js/render.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 @title        EditToolkit UXP panel
 @author       La Gia Huy
 @since        2026-11-05
-@updated      2026-11-05
+@updated      2026-11-30
 @about        EditToolkit (UXP) panel logic. Same flow as EditToolkit/js/main.js, but the tools are plain
               async functions in this context (window.ET.*) instead of ExtendScript behind evalScript.
               Every tool returns { ok, warn, message, data }, shown in the status bar.
@@ -88,7 +88,8 @@
     }
 
     // Two-click confirm for destructive buttons: the first click arms it for 4s.
-    function armable(button, warning, onConfirm) {
+    // needsConfirm() decides per click whether the confirm step applies.
+    function armable(button, warning, onConfirm, needsConfirm = () => true) {
         const label = button.textContent;
         let timer = null;
 
@@ -99,7 +100,7 @@
         };
 
         onClick(button, () => {
-            if (!timer) {
+            if (!timer && needsConfirm()) {
                 button.textContent = "Click again to confirm";
                 setStatus(warning, "warn");
                 timer = setTimeout(disarm, 4000);
@@ -120,6 +121,38 @@
             uiState[key] = el[prop];
             saveState();
         });
+    }
+
+    // sp-picker value: read from the selected sp-menu-item's value attribute (selectedIndex is the
+    // property UXP supports reliably).
+    const pickerItems = (picker) => Array.from(picker.querySelectorAll("sp-menu-item"));
+
+    function pickerValue(picker) {
+        const items = pickerItems(picker);
+        const item = items[picker.selectedIndex] || items.find((i) => i.hasAttribute("selected")) || items[0];
+        return item ? item.getAttribute("value") : "";
+    }
+
+    function setPickerValue(picker, value) {
+        const items = pickerItems(picker);
+        const index = items.findIndex((i) => i.getAttribute("value") === value);
+        if (index < 0) {
+            return;
+        }
+        items.forEach((item, i) => (i === index ? item.setAttribute("selected", "") : item.removeAttribute("selected")));
+        picker.selectedIndex = index;
+    }
+
+    // One element per line in an output box.
+    function setOutput(output, lines) {
+        output.textContent = "";
+        lines.forEach((line) => {
+            const div = document.createElement("div");
+            div.className = "output-line";
+            div.textContent = line;
+            output.appendChild(div);
+        });
+        show(output, lines.length > 0);
     }
 
     async function showVersion() {
@@ -236,6 +269,9 @@
 
         const replaceBtn = $("ri-replace");
         onClick(replaceBtn, () => run(replaceBtn, ET.replaceItems.replaceDuplicates));
+
+        const matchBtn = $("ri-match-in");
+        onClick(matchBtn, () => run(matchBtn, ET.replaceItems.matchInPoint));
     }
 
     function initDuplicateSequence() {
@@ -324,14 +360,7 @@
         const previewBtn = $("rn-preview");
         onClick(previewBtn, async () => {
             const res = await run(previewBtn, ET.renamer.preview, options());
-            output.textContent = "";
-            (res.ok && res.data ? res.data.lines : []).forEach((line) => {
-                const div = document.createElement("div");
-                div.className = "output-line";
-                div.textContent = line;
-                output.appendChild(div);
-            });
-            show(output, !!(res.ok && res.data));
+            setOutput(output, res.ok && res.data ? res.data.lines : []);
         });
 
         const renameBtn = $("rn-rename");
@@ -341,6 +370,87 @@
                 show(output, false);
             }
         });
+    }
+
+    // Render tab: settings are remembered; notes from the run go to the output box.
+    function initRender() {
+        const output = $("rq-output");
+        const pickers = {
+            source: [$("rq-source"), "selected"],
+            range: [$("rq-range"), "entire"],
+            nameMode: [$("rq-name"), "name"],
+            suffixMode: [$("rq-suffix"), "none"]
+        };
+        const text = {
+            keywords: $("rq-keywords"),
+            folder: $("rq-folder"),
+            preset: $("rq-preset"),
+            csvPath: $("rq-csv"),
+            prefix: $("rq-prefix"),
+            customSuffix: $("rq-custom")
+        };
+        const checks = {
+            matchAll: $("rq-match-all"),
+            startQueue: $("rq-start")
+        };
+
+        if (uiState["render.customSuffix"] === undefined) {
+            text.customSuffix.value = "_V01a";
+        }
+        Object.keys(text).forEach((key) => remember(text[key], "render." + key, false));
+        Object.keys(checks).forEach((key) => remember(checks[key], "render." + key, true));
+
+        const updateVisibility = () => {
+            show($("rq-keywords-box"), pickerValue(pickers.source[0]) === "keywords");
+            show($("rq-csv-box"), pickerValue(pickers.nameMode[0]) === "csv");
+            show(text.customSuffix, pickerValue(pickers.suffixMode[0]) === "custom");
+        };
+
+        Object.keys(pickers).forEach((key) => {
+            const [picker, fallback] = pickers[key];
+            setPickerValue(picker, uiState["render." + key] || fallback);
+            picker.addEventListener("change", () => {
+                uiState["render." + key] = pickerValue(picker);
+                saveState();
+                updateVisibility();
+            });
+        });
+        updateVisibility();
+
+        const options = () => {
+            const opts = {};
+            Object.keys(pickers).forEach((key) => (opts[key] = pickerValue(pickers[key][0])));
+            Object.keys(text).forEach((key) => (opts[key] = text[key].value));
+            Object.keys(checks).forEach((key) => (opts[key] = checks[key].checked));
+            return opts;
+        };
+
+        const browse = (button, fn, input, key) => {
+            onClick(button, async () => {
+                const res = await run(button, fn);
+                if (res.ok && res.data) {
+                    input.value = res.data.path;
+                    uiState["render." + key] = res.data.path;
+                    saveState();
+                }
+            });
+        };
+        browse($("rq-folder-browse"), ET.render.chooseFolder, text.folder, "folder");
+        browse($("rq-preset-browse"), ET.render.choosePreset, text.preset, "preset");
+        browse($("rq-csv-browse"), ET.render.chooseCsv, text.csvPath, "csvPath");
+
+        // Sending every sequence (nested ones included) needs a second click within 4s.
+        const ameBtn = $("rq-ame");
+        armable(
+            ameBtn,
+            "This sends every sequence in the project to Media Encoder, nested ones included. Click again within 4s to continue.",
+            async () => {
+                show(output, false);
+                const res = await run(ameBtn, ET.render.run, options());
+                setOutput(output, res.data && res.data.lines ? res.data.lines : []);
+            },
+            () => pickerValue(pickers.source[0]) === "all"
+        );
     }
 
     // ---------------------------------------------------------------- start
@@ -353,6 +463,7 @@
         initReplaceItems();
         initDuplicateSequence();
         initRenamer();
+        initRender();
         showVersion();
         setStatus("Ready.", "ok");
     }
