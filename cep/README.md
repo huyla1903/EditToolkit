@@ -21,9 +21,9 @@ The MotionToolkit Expression, Find & Replace Expressions, Presets and Reset tool
 
 ## 🚀 Quick Start
 
-Requires Premiere Pro 2022 or newer on Windows. Auto Reframe needs Premiere's Auto Reframe feature (2020+).
+Requires Premiere Pro 2022 or newer on Windows or macOS. Auto Reframe needs Premiere's Auto Reframe feature (2020+).
 
-1. Double-click `install.bat`.
+1. Double-click `install.bat` (Windows) or `install.command` (Mac, from the zip described in [Install (macOS)](#install-macos)).
 2. Restart Premiere Pro.
 3. Open **Window > Extensions > EditToolkit** and dock it.
 
@@ -42,6 +42,10 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -Uninstall
 Like MotionToolkit's installer, it turns on `PlayerDebugMode` for CSXS 11–13 so Premiere loads the unsigned extension, and installs to `%APPDATA%\Adobe\CEP\extensions\com.lagiahuy.edittoolkit`. A copy replaces the previous install completely (close Premiere Pro first; the installer stops with a message if a file is in use) and leaves out development files (`.debug`, `.git*`, the installer, this README).
 
 Restart Premiere Pro, then open **Window > Extensions > EditToolkit** and dock it.
+
+### Install (macOS)
+
+Same as MotionToolkit: run `py -3 package_mac.py` on Windows and send the resulting `EditToolkit_<version>_mac.zip` (in your Downloads folder) to Mac users, who unzip it and double-click `install.command`. Don't hand out a plain copy of the folder: it loses the executable bit of `install.command` and may have CRLF line endings. The installer turns on `PlayerDebugMode` for CSXS 11–13 and installs a fresh copy to `~/Library/Application Support/Adobe/CEP/extensions/com.lagiahuy.edittoolkit`. `bash install.command --uninstall` removes it. Not tested on a Mac yet. On a Mac the Render tool may not find Adobe's default H.264 preset (it searches `Program Files/Adobe`); choose an `.epr` preset in that case.
 
 ### Tool notes
 

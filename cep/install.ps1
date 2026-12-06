@@ -18,10 +18,10 @@
 
 .NOTES
     @title        EditToolkit installer
-    @version      0.2.0
+    @version      0.2.1
     @author       La Gia Huy
     @since        2026-11-05
-    @updated      2026-11-10
+    @updated      2026-12-06
     @engine       Windows PowerShell 5.1
     @target       Windows; Premiere Pro 2022+ (CEP)
     @about        Installs the EditToolkit CEP extension for Premiere Pro (current user).
@@ -29,6 +29,7 @@
     @changelog    0.1.0  Link or copy install, PlayerDebugMode, uninstall.
                   0.2.0  Clear message when files are in use; dev files (.debug, .git*, installer,
                          README) not copied.
+                  0.2.1  Mac files (install.command, package_mac.py) not copied.
 #>
 param(
     [switch]$Copy,
@@ -42,7 +43,7 @@ $extensionsDir = Join-Path $env:APPDATA 'Adobe\CEP\extensions'
 $target = Join-Path $extensionsDir 'com.lagiahuy.edittoolkit'
 
 # Files and folders in this folder that are only for development.
-$devOnly = @('install.ps1', 'install.bat', 'README.md', '.debug', '.git', '.gitignore', '.gitattributes', '.vscode')
+$devOnly = @('install.ps1', 'install.bat', 'install.command', 'package_mac.py', 'README.md', '.debug', '.git', '.gitignore', '.gitattributes', '.vscode')
 
 function Remove-Target {
     if (-not (Test-Path $target)) { return }
