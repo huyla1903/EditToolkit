@@ -14,7 +14,7 @@ EditToolkit brings these tools into one dockable panel, ported from MotionToolki
 | Cleanup (Project tab) | `MotionToolkit/host/cleanup.jsx` (from `OCD_v0.3.2.jsx`) |
 | Replace clips (Project tab) | `MotionToolkit/host/replaceItems.jsx` |
 | Duplicate sequence (Sequence tab) | Duplicate Comp in `MotionToolkit/host/expression.jsx` |
-| Rename | `MotionToolkit/host/renamer.jsx` + `_archive/BatchRename_Premiere_v0.1.1.jsx` |
+| Rename | `MotionToolkit/host/renamer.jsx` + `BatchRename_Premiere_v0.1.1.jsx` (removed; in git history) |
 | Render (send to Media Encoder) | `MotionToolkit/host/render.jsx` |
 
 The MotionToolkit Expression, Find & Replace Expressions, Presets and Reset tools have no Premiere counterpart here.
