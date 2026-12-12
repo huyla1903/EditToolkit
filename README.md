@@ -31,3 +31,7 @@ git clone https://github.com/huyla1903/EditToolkit.git
 The two versions duplicate the rename rules, scale maths and render naming, so a change to one usually belongs in the other too. Test by hand in Premiere Pro as described in each README, and say in the pull request which version of Premiere you tested in.
 
 The After Effects counterpart is [MotionToolkit](https://github.com/huyla1903/MotionToolkit).
+
+## License
+
+[MIT](LICENSE). The DM Sans and DM Mono fonts in `cep/fonts/` are under the SIL Open Font License (`cep/fonts/OFL-*.txt`).
