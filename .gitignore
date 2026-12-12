@@ -1,0 +1,22 @@
+# Extension signing and packages
+*.p12
+*.pfx
+*.zxp
+*.ccx
+*_mac.zip
+
+# Secrets
+.env
+.env.*
+*.key
+*.pem
+
+# Python
+__pycache__/
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/

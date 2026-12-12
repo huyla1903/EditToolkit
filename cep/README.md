@@ -1,6 +1,6 @@
 # EditToolkit (Premiere Pro extension)
 
-A dockable CEP panel for Premiere Pro, built like [`../MotionToolkit/`](../MotionToolkit/): same panel shell, styling and `{ ok, warn, message, data }` host protocol, with Premiere host modules.
+A dockable CEP panel for Premiere Pro, built like [MotionToolkit](https://github.com/huyla1903/MotionToolkit) (After Effects): same panel shell, styling and `{ ok, warn, message, data }` host protocol, with Premiere host modules.
 
 ## 💡 Motivation
 
@@ -14,7 +14,7 @@ EditToolkit brings these tools into one dockable panel, ported from MotionToolki
 | Cleanup (Project tab) | `MotionToolkit/host/cleanup.jsx` (from `OCD_v0.3.2.jsx`) |
 | Replace clips (Project tab) | `MotionToolkit/host/replaceItems.jsx` |
 | Duplicate sequence (Sequence tab) | Duplicate Comp in `MotionToolkit/host/expression.jsx` |
-| Rename | `MotionToolkit/host/renamer.jsx` + `BatchRename_Premiere_v0.1.1.jsx` (removed; in git history) |
+| Rename | `MotionToolkit/host/renamer.jsx` + `BatchRename_Premiere_v0.1.1.jsx` (not part of this repository) |
 | Render (send to Media Encoder) | `MotionToolkit/host/render.jsx` |
 
 The MotionToolkit Expression, Find & Replace Expressions, Presets and Reset tools have no Premiere counterpart here.
@@ -90,11 +90,11 @@ Same as MotionToolkit: sign the folder with Adobe's `ZXPSignCmd`, and never comm
 
 ### Clone the repo
 
-EditToolkit lives in the `EditToolkit` repository:
+The CEP extension is the `cep/` folder of the EditToolkit repository:
 
 ```bash
 git clone https://github.com/huyla1903/EditToolkit.git
-cd EditToolkit
+cd EditToolkit/cep
 ```
 
 ### Run it locally
@@ -105,7 +105,7 @@ Link your working copy into Premiere Pro (this also enables `PlayerDebugMode`):
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-Restart Premiere Pro and open **Window > Extensions > EditToolkit**. After each edit, close and reopen the panel. Host code is ExtendScript (ES3); see [`../CLAUDE.md`](../CLAUDE.md). The panel shell (`js/cep.js`, `install.ps1`/`install.bat`, `fonts/`, generic parts of `host/util.jsx` and `css/style.css`) is shared with MotionToolkit, so a fix there probably belongs in both. Rename rules and scale maths are duplicated in [`../EditToolkitUXP/`](../EditToolkitUXP/); keep both in sync.
+Restart Premiere Pro and open **Window > Extensions > EditToolkit**. After each edit, close and reopen the panel. Host code is ExtendScript (ES3); see [`../CLAUDE.md`](../CLAUDE.md). The panel shell (`js/cep.js`, `install.ps1`/`install.bat`, `fonts/`, generic parts of `host/util.jsx` and `css/style.css`) is shared with [MotionToolkit](https://github.com/huyla1903/MotionToolkit), so a fix there probably belongs in both. Rename rules, scale maths and render naming are duplicated in [`../uxp/`](../uxp/); keep both in sync.
 
 ### Test your changes
 

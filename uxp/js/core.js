@@ -4,7 +4,7 @@
 @since        2026-11-05
 @updated      2026-11-05
 @about        EditToolkit (UXP) core: result objects, transactions and Premiere project helpers shared by
-              the tool modules. Same role as EditToolkit/host/util.jsx + project.jsx in the CEP version,
+              the tool modules. Same role as cep/host/util.jsx + project.jsx in the CEP version,
               rewritten for the asynchronous UXP Premiere API (require("premierepro")).
 
               API notes (from @adobe/premierepro type definitions):

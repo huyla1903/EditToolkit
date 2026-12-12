@@ -15,7 +15,7 @@
               An existing file (or a name used twice in one run) gets _v2, _v3, ... so no
               render is overwritten. Files are read with require("fs"), which needs the
               localFileSystem "fullAccess" permission in manifest.json.
-              Same behaviour as EditToolkit/host/render.jsx (naming and CSV logic duplicated,
+              Same behaviour as cep/host/render.jsx (naming and CSV logic duplicated,
               keep both in sync).
 */
 (function () {

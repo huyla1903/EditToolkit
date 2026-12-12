@@ -3,7 +3,7 @@
 @author       La Gia Huy
 @since        2026-11-05
 @updated      2026-11-05
-@about        Rename (UXP). Same rules as EditToolkit/host/renamer.jsx: line N of Find pairs with line N of
+@about        Rename (UXP). Same rules as cep/host/renamer.jsx: line N of Find pairs with line N of
               Replace with, * and ? are wildcards; then optional file-name cleaning, prefix/suffix and
               _01-style numbering. Scope: selected items, contents of the selected bins, or the project.
               All renames are one transaction, so one Undo reverts them.

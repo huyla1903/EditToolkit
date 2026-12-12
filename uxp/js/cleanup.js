@@ -3,7 +3,7 @@
 @author       La Gia Huy
 @since        2026-11-05
 @updated      2026-11-05
-@about        Cleanup (UXP). Same bins and options as EditToolkit/host/cleanup.jsx:
+@about        Cleanup (UXP). Same bins and options as cep/host/cleanup.jsx:
               01 Sequences, 02 Nested, Footage/<extension>, Generated; optional removal of clips no sequence
               uses; Reduce to selection; Keep selection in place.
               Differences from the CEP version:

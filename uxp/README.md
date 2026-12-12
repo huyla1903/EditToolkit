@@ -1,6 +1,6 @@
 # EditToolkit UXP (Premiere Pro plugin)
 
-UXP version of [`../EditToolkit/`](../EditToolkit/) (the CEP extension, which is kept). It runs on the UXP Premiere API (`require("premierepro")`) with no ExtendScript.
+UXP version of the CEP extension in [`../cep/`](../cep/) (which is kept). It runs on the UXP Premiere API (`require("premierepro")`) with no ExtendScript.
 
 ## 💡 Motivation
 
@@ -29,7 +29,7 @@ Written against `@adobe/premierepro` type definitions 27.0.0-beta.57 and not yet
 
 ### Differences from the CEP version
 
-| | CEP (`EditToolkit/`) | UXP (this folder) |
+| | CEP (`cep/`) | UXP (this folder) |
 |---|---|---|
 | Undo | Every change is its own undo step | Rename is one step; Cleanup and Duplicate are a few steps (one per transaction) |
 | Removing clips | Moved to a temporary bin that is deleted | Removed directly |
@@ -74,7 +74,7 @@ Every tool is an `async` function returning `{ ok, warn, message, data }`, like 
 
 ### Clone the repo
 
-EditToolkit UXP lives in the `EditToolkit` repository:
+The UXP plugin is the `uxp/` folder of the EditToolkit repository:
 
 ```bash
 git clone https://github.com/huyla1903/EditToolkit.git
@@ -94,7 +94,7 @@ There is no automated test suite, and the plugin has not yet been run in Premier
 3. Check the status bar for the tool's message. An error there often means the Premiere build lacks an API method.
 4. Check the result in the Project panel or sequence, then use **Edit > Undo** and check it takes the expected number of steps (one for Rename; a few for Cleanup and Duplicate sequence). Replace clips' relink is documented as not undoable.
 5. Use the UXP Developer Tool's **Debug** option on the loaded plugin to see console errors.
-6. If you changed a rename rule, bin name, the scale maths or the render naming/CSV logic, make the same change in [`../EditToolkit/host/`](../EditToolkit/host/) and test both versions.
+6. If you changed a rename rule, bin name, the scale maths or the render naming/CSV logic, make the same change in [`../cep/host/`](../cep/host/) and test both versions.
 
 Say in the pull request which Premiere Pro version you tested in, or that the change has not been run in Premiere.
 
