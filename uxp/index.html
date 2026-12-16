@@ -8,7 +8,7 @@
     <div class="app">
         <div class="tabs" role="tablist">
             <div class="tab" role="tab" tabindex="0" data-tab="project" title="Find uses, organize bins, swap duplicate clips">Project</div>
-            <div class="tab" role="tab" tabindex="0" data-tab="sequence" title="Duplicate a sequence at another frame size">Sequence</div>
+            <div class="tab" role="tab" tabindex="0" data-tab="sequence" title="Duplicate a sequence at another frame size, flatten graphic transforms">Sequence</div>
             <div class="tab" role="tab" tabindex="0" data-tab="rename" title="Batch rename project items">Rename</div>
             <div class="tab" role="tab" tabindex="0" data-tab="render" title="Send sequences to Media Encoder with prefix/suffix file names">Render</div>
         </div>
@@ -58,7 +58,7 @@
 
             <!-- Sequence -->
             <div class="tab-panel" data-tab="sequence">
-                <div class="section plain">
+                <div class="section">
                     <sp-detail>DUPLICATE SEQUENCE</sp-detail>
                     <sp-body size="S">Uses the sequence selected in the Project panel, or else the active one.</sp-body>
                     <div class="row">
@@ -70,6 +70,14 @@
                     <div class="row">
                         <sp-button variant="secondary" class="dup-run" data-method="max" title="Scale every clip so the original frame covers the new one">Duplicate (Max)</sp-button>
                         <sp-button variant="secondary" class="dup-run" data-method="min" title="Scale every clip so the original frame fits inside the new one">Duplicate (Min)</sp-button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <sp-detail>FLATTEN TRANSFORMS</sp-detail>
+                    <sp-body size="S">Moves Video Motion and Vector Motion of the selected graphic clips into one transform without moving the graphic: the layer's Text/Shape Transform when the graphic has one layer, otherwise Vector Motion. The others are reset. Keyframed clips are skipped.</sp-body>
+                    <div class="row">
+                        <sp-button variant="secondary" id="gr-flatten" title="Fold Video Motion and Vector Motion of the selected graphic clips into a single transform, keeping their placement">Flatten transforms</sp-button>
                     </div>
                 </div>
             </div>
@@ -204,6 +212,7 @@
     <script src="js/cleanup.js"></script>
     <script src="js/replaceItems.js"></script>
     <script src="js/sequence.js"></script>
+    <script src="js/graphics.js"></script>
     <script src="js/usage.js"></script>
     <script src="js/render.js"></script>
     <script src="js/main.js"></script>

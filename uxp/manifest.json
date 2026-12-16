@@ -2,7 +2,7 @@
   "manifestVersion": 5,
   "id": "com.lagiahuy.edittoolkit.uxp",
   "name": "EditToolkit",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "main": "index.html",
   "host": {
     "app": "premierepro",

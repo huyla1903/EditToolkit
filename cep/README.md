@@ -14,6 +14,7 @@ EditToolkit brings these tools into one dockable panel, ported from MotionToolki
 | Cleanup (Project tab) | `MotionToolkit/host/cleanup.jsx` (from `OCD_v0.3.2.jsx`) |
 | Replace clips (Project tab) | `MotionToolkit/host/replaceItems.jsx` |
 | Duplicate sequence (Sequence tab) | Duplicate Comp in `MotionToolkit/host/expression.jsx` |
+| Flatten transforms (Sequence tab) | New: folds Video Motion and Vector Motion of graphic clips into one transform (`host/graphics.jsx`, UXP: `uxp/js/graphics.js`) |
 | Rename | `MotionToolkit/host/renamer.jsx` + `BatchRename_Premiere_v0.1.1.jsx` (not part of this repository) |
 | Render (send to Media Encoder) | `MotionToolkit/host/render.jsx` |
 
@@ -115,7 +116,7 @@ There is no automated test suite. Test by hand in Premiere Pro 2022 or newer, on
 2. Open the panel, select the items in the Project panel (or open a sequence for Duplicate sequence), and click the changed tool's button.
 3. Check the status bar at the bottom of the panel for the tool's message, with no error.
 4. Check the result: bins and clip names in the Project panel, uses listed by Find uses, or the frame size and Motion > Scale / Position of clips in a duplicated sequence.
-5. If something fails silently, open `http://localhost:8093` in Chrome while the panel is open and check the console.
+5. If something fails silently, open `http://localhost:8093` in Chrome while the panel is open and check the console. This needs the `.debug` file in the installed extension: a linked install has it, a copy install (`install.bat`) leaves it out, so link your working copy or copy `.debug` into the installed folder and restart Premiere Pro.
 
 Say in the pull request which Premiere Pro version you tested in, or that the change has not been run in Premiere.
 

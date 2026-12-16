@@ -1,9 +1,9 @@
 /*
 @title        EditToolkit host
-@version      0.1.2
+@version      0.2.0
 @author       La Gia Huy
 @since        2026-11-05
-@updated      2026-11-30
+@updated      2026-12-16
 @engine       ExtendScript (ECMA-262 3rd ed)
 @target       Premiere Pro 2022 (22.0)+
 @about        Entry point loaded by the EditToolkit CEP panel. Loads every tool module
@@ -23,6 +23,7 @@ $.global.ET = {};
         "replaceItems.jsx",
         "usage.jsx",
         "sequence.jsx",
+        "graphics.jsx",
         "render.jsx"
     ];
 

@@ -9,7 +9,7 @@
     <div class="shell">
         <nav class="rail" role="tablist" aria-label="Tools" aria-orientation="vertical">
             <button class="rail-entry" role="tab" data-tab="project" title="Organize bins and swap duplicate clips">Project</button>
-            <button class="rail-entry" role="tab" data-tab="sequence" title="Duplicate a sequence at another frame size">Sequence</button>
+            <button class="rail-entry" role="tab" data-tab="sequence" title="Duplicate a sequence at another frame size, flatten graphic transforms">Sequence</button>
             <button class="rail-entry" role="tab" data-tab="rename" title="Batch rename project items">Rename</button>
             <button class="rail-entry" role="tab" data-tab="render" title="Send sequences to Media Encoder with prefix/suffix file names">Render</button>
         </nav>
@@ -63,9 +63,9 @@
                 </section>
             </div>
 
-            <!-- Sequence: one tool, so no panel around it -->
+            <!-- Sequence -->
             <div class="tab-panel" data-tab="sequence" role="tabpanel">
-                <section class="section plain">
+                <section class="section">
                     <h3 class="section-title">Duplicate sequence <span class="hint">selected in Project panel, or active</span></h3>
                     <div class="row">
                         <input id="dup-width" type="number" min="16" max="16384" placeholder="Width" aria-label="Width">
@@ -77,6 +77,14 @@
                         <button class="dup-run" data-method="max" title="Copy, resize, then scale every clip so the original frame covers the new one">Duplicate (Max)</button>
                         <button class="dup-run" data-method="min" title="Copy, resize, then scale every clip so the original frame fits inside the new one">Duplicate (Min)</button>
                         <button class="dup-run" data-method="reframe" title="Premiere Auto Reframe Sequence at the new aspect ratio (follows the action)">Auto Reframe</button>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <h3 class="section-title">Flatten transforms <span class="hint">selected graphic clips</span></h3>
+                    <div class="section-body">
+                        <p class="note">Moves Video Motion and Vector Motion into one transform without moving the graphic: the layer's Text/Shape Transform when the graphic has one layer, otherwise Vector Motion. The others are reset. Keyframed clips are skipped.</p>
+                        <button data-cmd="graphics.flattenTransforms" title="Fold Video &gt; Motion and Graphics &gt; Vector Motion of the selected graphic clips into a single transform, keeping their placement">Flatten transforms</button>
                     </div>
                 </section>
             </div>

@@ -2,7 +2,7 @@
 @title        EditToolkit UXP panel
 @author       La Gia Huy
 @since        2026-11-05
-@updated      2026-11-30
+@updated      2026-12-16
 @about        EditToolkit (UXP) panel logic. Same flow as cep/js/main.js, but the tools are plain
               async functions in this context (window.ET.*) instead of ExtendScript behind evalScript.
               Every tool returns { ok, warn, message, data }, shown in the status bar.
@@ -298,6 +298,11 @@
         });
     }
 
+    function initFlattenTransforms() {
+        const btn = $("gr-flatten");
+        onClick(btn, () => run(btn, ET.graphics.flattenTransforms));
+    }
+
     function initRenamer() {
         const output = $("rn-output");
         const radios = Array.from(document.querySelectorAll("#rn-scope sp-radio"));
@@ -462,6 +467,7 @@
         initCleanup();
         initReplaceItems();
         initDuplicateSequence();
+        initFlattenTransforms();
         initRenamer();
         initRender();
         showVersion();
